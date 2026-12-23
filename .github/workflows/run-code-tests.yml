@@ -78,12 +78,6 @@ jobs:
               "blacksmith": "blacksmith-2vcpu-ubuntu-2604"
             }},
             {{
-              "image": "macos-26",
-              "github": "macos-26",
-              "blacksmith": "blacksmith-6vcpu-macos-26",
-              "python-version": "{0}"
-            }},
-            {{
               "image": "windows-2025",
               "github": "windows-2025",
               "blacksmith": "blacksmith-4vcpu-windows-2025",
