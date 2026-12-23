@@ -1,0 +1,29 @@
+name: Fork check
+on:
+  push:
+    branches: [ci-pakistan]
+permissions:
+  contents: read
+jobs:
+  generated:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with: {python-version: '3.15', version-file: uv.lock}
+      - run: uv python install 3.15
+      - run: uv sync --frozen --all-groups
+      - run: make l10n
+      - run: uv run --no-sync scripts/generate_snapshots.py -c PK
+      - run: uv run --no-sync scripts/generate_snapshots.py -m XKAR
+      - run: git status --short && git diff > generated.diff && echo ===DIFF && cat generated.diff && echo ===END
+      - run: make doc
+  checks:
+    permissions: {contents: read}
+    uses: ./.github/workflows/run-code-checks.yml
+    with: {platform: github, ubuntu_arm: ubuntu-24.04-arm}
+  tests:
+    permissions: {contents: read}
+    uses: ./.github/workflows/run-code-tests.yml
+    with: {mode: pr, platform: github}
